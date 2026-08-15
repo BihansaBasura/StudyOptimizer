@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Study Environment Optimizer</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1><i class="fas fa-brain"></i> Smart Study Environment Optimizer</h1>
+                <div class="connection-status">
+                    <span id="mqtt-status" class="status-badge disconnected">
+                        <i class="fas fa-circle"></i> MQTT Disconnected
+                    </span>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <div id="alert-banner" class="alert-banner hidden">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span id="alert-message"></span>
+                <button onclick="closeAlert()" class="close-alert">&times;</button>
+            </div>
+
+            <div class="card status-card">
+                <div class="card-header">
+                    <h2><i class="fas fa-thumbs-up"></i> Study Environment Status</h2>
+                </div>
+                <div class="card-body">
+                    <div id="overall-status" class="overall-status">
+                        <div class="status-icon">
+                            <i class="fas fa-sync fa-spin"></i>
+                        </div>
+                        <h3>Checking conditions...</h3>
+                        <p id="status-message">Waiting for data from sensors</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sensor-grid">
+                <div class="card sensor-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-thermometer-half"></i> Temperature</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="sensor-value">
+                            <span id="temperature-value">--</span>
+                            <span class="unit">°C</span>
+                        </div>
+                        <div class="sensor-status">
+                            <span id="temp-status" class="status-indicator">
+                                <i class="fas fa-circle"></i> Waiting...
+                            </span>
+                        </div>
+                        <div class="optimal-range">Optimal: 20-24°C</div>
+                    </div>
+                </div>
+
+                <div class="card sensor-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-tint"></i> Humidity</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="sensor-value">
+                            <span id="humidity-value">--</span>
+                            <span class="unit">%</span>
+                        </div>
+                        <div class="sensor-status">
+                            <span id="humidity-status" class="status-indicator">
+                                <i class="fas fa-circle"></i> Waiting...
+                            </span>
+                        </div>
+                        <div class="optimal-range">Optimal: 40-60%</div>
+                    </div>
+                </div>
+
+                <div class="card sensor-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-lightbulb"></i> Light Level</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="sensor-value">
+                            <span id="light-value">--</span>
+                            <span class="unit">%</span>
+                        </div>
+                        <div class="sensor-status">
+                            <span id="light-status" class="status-indicator">
+                                <i class="fas fa-circle"></i> Waiting...
+                            </span>
+                        </div>
+                        <div class="optimal-range">Optimal: 40-70%</div>
+                    </div>
+                </div>
+
+                <div class="card sensor-card" style="display: none;">
+                    <div class="card-header">
+                        <h3><i class="fas fa-sun"></i> LED Brightness</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="sensor-value">
+                            <span id="led-value">--</span>
+                            <span class="unit">%</span>
+                        </div>
+                        <div class="led-control">
+                            <input type="range" id="led-slider" min="0" max="255" value="0" class="slider">
+                            <button onclick="setLED()" class="btn btn-primary">
+                                <i class="fas fa-check"></i> Apply
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card pomodoro-card">
+                <div class="card-header">
+                    <h2><i class="fas fa-clock"></i> Pomodoro Timer</h2>
+                    <div class="pomodoro-controls">
+                        <label class="switch" style="display: none;">
+                            <input type="checkbox" id="pomodoro-toggle" checked onchange="togglePomodoro()">
+                            <span class="slider-switch"></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="pomodoro-display">
+                        <div class="pomodoro-mode">
+                            <span id="pomodoro-mode" class="mode-badge study-mode">
+                                <i class="fas fa-book"></i> Study Mode
+                            </span>
+                        </div>
+                        <div class="pomodoro-timer">
+                            <span id="pomodoro-timer">25:00</span>
+                        </div>
+                        <div class="pomodoro-sessions">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Completed Sessions: </span>
+                            <span id="session-count">0</span>
+                        </div>
+                        <button onclick="resetPomodoro()" class="btn btn-secondary">
+                            <i class="fas fa-redo"></i> Reset Timer
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-sliders-h"></i> Preferable Lighting</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="comfort-display">
+                            <div class="comfort-gauge">
+                                <div id="comfort-level" class="gauge-fill"></div>
+                            </div>
+                            <div class="comfort-value">
+                                <span id="comfort-value">50</span><span class="unit">%</span>
+                            </div>
+                            <p class="help-text">Adjust with potentiometer on device</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-cloud-sun"></i> Weather Info</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="weather-info" class="weather-info">
+                            <div class="weather-item">
+                                <i class="fas fa-temperature-high"></i>
+                                <span>Outside: <span id="outside-temp">--</span>°C</span>
+                            </div>
+                            <div class="weather-item">
+                                <i class="fas fa-water"></i>
+                                <span>Humidity: <span id="outside-humidity">--</span>%</span>
+                            </div>
+                            <div class="weather-item">
+                                <i class="fas fa-cloud"></i>
+                                <span id="weather-condition">--</span>
+                            </div>
+                            <div class="weather-recommendation">
+                                <p id="weather-recommendation">Checking weather conditions...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-bell"></i> Recent Notifications</h3>
+                    <button onclick="clearNotifications()" class="btn btn-sm">
+                        <i class="fas fa-trash"></i> Clear
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div id="notifications-list" class="notifications-list">
+                        <p class="no-notifications">No notifications yet</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>ESP32 Smart Study Environment Optimizer | Last Update: <span id="last-update">Never</span></p>
+        </footer>
+    </div>
+
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
