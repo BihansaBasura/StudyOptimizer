@@ -18,8 +18,8 @@
 #define LCD_D7 25
 #define DHT_TYPE DHT11
 
-const char* ssid = "Pixel_8a";
-const char* password = "12345678#";
+const char* ssid = "YOUR_WIFI_SSID";
+const char* password = "YOUR_WIFI_PASSWORD";
 const char* mqtt_server = "broker.hivemq.com";
 const int mqtt_port = 1883;
 
@@ -31,9 +31,9 @@ const char* topic_status = "study/optimizer/status";
 const char* topic_pomodoro = "study/optimizer/pomodoro";
 const char* topic_control = "study/optimizer/control";
 
-const char* weather_api_key = "56c84b3faf16f9ee7b04f4fd265495be";
-const char* weather_city = "Colombo";
-const char* weather_country = "LK";
+const char* weather_api_key = "YOUR_OPENWEATHERMAP_API_KEY";
+const char* weather_city = "YOUR_CITY";
+const char* weather_country = "YOUR_COUNTRY";
 
 DHT dht(DHT_PIN, DHT_TYPE);
 LiquidCrystal lcd(LCD_RS, LCD_EN, LCD_D4, LCD_D5, LCD_D6, LCD_D7);
